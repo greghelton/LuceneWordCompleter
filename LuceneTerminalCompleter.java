@@ -21,13 +21,21 @@ import java.util.stream.Stream;
 
 public class LuceneTerminalCompleter {
 
-    private static final Path DICT_PATH = Paths.get("google-20000-english.txt");
+    private static final Path DEFAULT_DICT_PATH = Paths.get("/usr/share/dict/words");
     private static final double LIKELIHOOD_THRESHOLD = 0.15; // 15% threshold
 
     public static void main(String[] args) throws Exception {
-        System.out.print("Building Lucene FST from " + DICT_PATH + "... ");
+        Path dictPath = (args.length > 0) ? Paths.get(args[0]) : DEFAULT_DICT_PATH;
+
+        if (!Files.exists(dictPath)) {
+            System.err.println("Dictionary file not found: " + dictPath.toAbsolutePath());
+            System.exit(1);
+        }
+
+        System.out.print("Building Lucene FST from " + dictPath + "... ");
         long start = System.currentTimeMillis();
-        FuzzySuggester suggester = buildSuggesterFromFile(DICT_PATH);
+        FuzzySuggester suggester = buildSuggesterFromFile(dictPath);
+
         System.out.println("Done in " + (System.currentTimeMillis() - start) + " ms.");
 
         Terminal terminal = TerminalBuilder.builder()
@@ -45,14 +53,13 @@ public class LuceneTerminalCompleter {
                 .build();
 
         // Display suggestions beneath the cursor without altering typed characters
-                // Refresh suggestions when Backspace deletes a character
-                // 1. Register insert widget
+        // 1. Register insert widget
         reader.getWidgets().put("auto-suggest-insert", () -> {
             reader.callWidget(LineReader.SELF_INSERT);
             refreshSuggestions(reader);
             return true;
         });
-
+        // Refresh suggestions when Backspace deletes a character
         // 2. Register delete widget
         reader.getWidgets().put("auto-suggest-delete", () -> {
             reader.callWidget(LineReader.BACKWARD_DELETE_CHAR);
@@ -68,7 +75,7 @@ public class LuceneTerminalCompleter {
         mainMap.bind(new Reference("auto-suggest-delete"), KeyMap.del());
         mainMap.bind(new Reference("auto-suggest-delete"), "\b");
 
-        terminal.writer().println("Lucene FST CLI Ready (235k+ words loaded).");
+        terminal.writer().println("Lucene FST CLI Ready (" + suggester.getCount() + " words loaded).");
         terminal.writer().println("Type 2+ letters to see suggestions. Press Tab (then Up/Down) to choose, Enter to accept.\n");
         terminal.flush();
 
