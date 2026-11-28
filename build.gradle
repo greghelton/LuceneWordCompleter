@@ -1,45 +1,27 @@
 plugins {
-    id 'java'
     id 'application'
 }
 
-repositories {
-    mavenCentral()
+// 1. Point Gradle to the project root instead of src/main/java
+sourceSets {
+    main {
+        java {
+            srcDirs = ['.']
+        }
+    }
 }
 
+// 2. Include all JARs from your local lib/ folder
 dependencies {
-    implementation 'org.apache.lucene:lucene-core:10.1.0'
-    implementation 'org.apache.lucene:lucene-suggest:10.1.0'
-    implementation 'org.apache.lucene:lucene-analysis-common:10.1.0'
-    implementation 'org.jline:jline:3.27.1'
+    implementation fileTree(dir: 'lib', include: ['*.jar'])
 }
 
+// 3. Set the main class (default package) and JVM/program arguments
 application {
     mainClass = 'LuceneTerminalCompleter'
+    applicationDefaultJvmArgs = ['--enable-native-access=ALL-UNNAMED']
 }
 
 run {
     standardInput = System.in
 }
-
-// Task to copy all runtime dependency JARs into the project's lib/ folder
-tasks.register('copyLibs', Copy) {
-    from configurations.runtimeClasspath
-    into layout.projectDirectory.dir('lib')
-}
-
-tasks.register('processWords') {
-    def wordFile = layout.projectDirectory.file('google-20000-english.txt')
-    inputs.file(wordFile)
-
-    doLast {
-        def words = wordFile.asFile.readLines()
-        println "Loaded ${words.size()} words. First 5: ${words.take(5)}"
-    }
-}
-
-// Automatically populate lib/ whenever `gradle build` runs
-tasks.named('build') {
-    dependsOn 'copyLibs'
-}
-

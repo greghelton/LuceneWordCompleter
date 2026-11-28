@@ -9,13 +9,15 @@ Prerequisite commands:
 ./gradlew copyLibs
 ./gradlew processWords
 ```
-Compile & run commands:
+Compile command:
 ```
 ./gradlew build
-./gradlew run --args="google-20000-english.txt"
 ```
-Alternative compile and run commands: 
+Alternative compile command: 
 ```
 javac -cp "lib/*" -d out src/main/java/LuceneTerminalCompleter.java
+```
+Run command:
+```
 java -cp "out:lib/*" LuceneTerminalCompleter google-20000-english.txt
 ```
