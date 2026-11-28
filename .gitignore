@@ -1,0 +1,9 @@
+.gradle/
+build/
+out/
+lib/
+.DS_Store
+*.class
+*.jar
+google-10000-english.txt
+google-20000-english.txt
