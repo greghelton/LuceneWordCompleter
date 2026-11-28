@@ -18,6 +18,7 @@ Alternative compile command:
 javac -cp "lib/*" -d out src/main/java/LuceneTerminalCompleter.java
 ```
 Run command:
+
 ```
 java -cp "out:lib/*" LuceneTerminalCompleter google-20000-english.txt
 ```
